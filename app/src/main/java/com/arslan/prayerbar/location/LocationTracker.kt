@@ -42,12 +42,18 @@ class LocationTracker(
             return false
         }
         val previous = tracking.location
-        if (previous != null && distanceTo(previous, fix) < MIN_DISTANCE_METERS) {
+        val near = previous != null && distanceTo(previous, fix) < MIN_DISTANCE_METERS
+        if (near && previous?.city != null) {
             stamp(moment)
             return false
         }
 
         val city = cityNames.cityName(fix.latitude, fix.longitude)
+        // Nearby fix only matters if it finally brings the name an earlier failed lookup missed.
+        if (near && city == null) {
+            stamp(moment)
+            return false
+        }
         val location = SavedLocation(
             id = LocationTracking.LOCATION_ID,
             label = city ?: CoordinateLabel.of(fix.latitude, fix.longitude),
